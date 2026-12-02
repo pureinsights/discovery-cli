@@ -2,7 +2,7 @@ Usage:
   reset <seed> [flags]
 
 Examples:
-	# Reset the seed metadata
+	# Reset the seed metadata and deletes its records
 	discovery ingestion seed reset 1d81d3d5-58a2-44a5-9acf-3fc8358afe09
 
 Flags:
