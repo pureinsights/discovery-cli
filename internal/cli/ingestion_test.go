@@ -284,6 +284,97 @@ func Test_discovery_HaltSeedExecution(t *testing.T) {
 	}
 }
 
+// Test_discovery_ResetSeed tests the discovery.ResetSeed() function.
+func Test_discovery_ResetSeed(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         IngestionSeedController
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "ResetSeed correctly prints the stopped executions with the pretty printer",
+			client:         new(mocks.WorkingSeedController),
+			printer:        JsonArrayPrinter(true),
+			expectedOutput: "[\n  {\n    \"acknowledged\": true\n  }\n]\n",
+			err:            nil,
+		},
+		{
+			name:           "ResetSeed prints the reset metadatas with the ugly printer",
+			client:         new(mocks.WorkingSeedController),
+			printer:        nil,
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "GetByIdFails",
+			client:         new(mocks.FailingSeedControllerGetEntityIdFails),
+			printer:        nil,
+			expectedOutput: "",
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 4"), "Could not get seed ID to reset metadata."),
+		},
+		{
+			name:           "Reset fails seed not found",
+			client:         new(mocks.FailingSeedControllerStartFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusNotFound,
+				Body: gjson.Parse(`{
+			"status": 404,
+			"code": 1003,
+			"messages": [
+				"Seed not found: 986ce864-af76-4fcb-8b4f-f4e4c6ab0951"
+			],
+			"timestamp": "2025-10-16T00:15:31.888410500Z"
+		}`)}, "Could not reset seed metadata for seed with id \"986ce864-af76-4fcb-8b4f-f4e4c6ab0951\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingSeedController),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON Array"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			d := NewDiscovery(&ios, viper.New(), "")
+			err := d.ResetSeed(tc.client, "", tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
 // TestConvertJSONArrayToString tests the ConvertJSONArrayToString() function.
 func TestConvertJSONArrayToString(t *testing.T) {
 	tests := []struct {
