@@ -31,7 +31,7 @@ func NewResetCommand(d cli.Discovery) *cobra.Command {
 			return d.ResetSeed(ingestionClient.Seeds(), args[0], cli.GetObjectPrinter(vpr.GetString("output")))
 		},
 		Args: cobra.ExactArgs(1),
-		Example: `	# Reset the seed metadata
+		Example: `	# Reset the seed metadata and deletes its records
 	discovery ingestion seed reset 1d81d3d5-58a2-44a5-9acf-3fc8358afe09`,
 	}
 
