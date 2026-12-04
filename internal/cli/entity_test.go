@@ -2013,11 +2013,11 @@ func Test_discovery_DeleteEntity(t *testing.T) {
 	}
 }
 
-// Test_discovery_EnableEntity tests the deleter.DeleteEntity() function.
+// Test_discovery_EnableEntity tests the enabler.EnableEntity() function.
 func Test_discovery_EnableEntity(t *testing.T) {
 	tests := []struct {
 		name           string
-		client         Deleter
+		client         Enabler
 		printer        Printer
 		expectedOutput string
 		outWriter      io.Writer
@@ -2026,14 +2026,14 @@ func Test_discovery_EnableEntity(t *testing.T) {
 		// Working case
 		{
 			name:           "DeleteEntity correctly prints the deletion confirmation with the pretty printer",
-			client:         new(mocks.WorkingDeleter),
+			client:         new(mocks.WorkingEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
 			name:           "DeleteEntity correctly prints an object with JSON ugly printer",
-			client:         new(mocks.WorkingDeleter),
+			client:         new(mocks.WorkingEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
 			err:            nil,
@@ -2042,7 +2042,7 @@ func Test_discovery_EnableEntity(t *testing.T) {
 		// Error case
 		{
 			name:           "Delete returns 400 Bad Request",
-			client:         new(mocks.FailingDeleter),
+			client:         new(mocks.FailingEnabler),
 			printer:        nil,
 			expectedOutput: "",
 			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
@@ -2055,11 +2055,11 @@ func Test_discovery_EnableEntity(t *testing.T) {
 			],
 			"timestamp": "2025-10-23T22:35:38.345647200Z"
 			}`),
-			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+			}, "Could not enable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
 		},
 		{
 			name:      "Printing fails",
-			client:    new(mocks.WorkingDeleter),
+			client:    new(mocks.WorkingEnabler),
 			printer:   nil,
 			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
 			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
@@ -2085,7 +2085,7 @@ func Test_discovery_EnableEntity(t *testing.T) {
 			id, err := uuid.Parse("5f125024-1e5e-4591-9fee-365dc20eeeed")
 			require.NoError(t, err)
 			d := NewDiscovery(&ios, viper.New(), "")
-			err = d.DeleteEntity(tc.client, id, tc.printer)
+			err = d.EnableEntity(tc.client, id, tc.printer)
 
 			if tc.err != nil {
 				require.Error(t, err)
@@ -2100,11 +2100,11 @@ func Test_discovery_EnableEntity(t *testing.T) {
 	}
 }
 
-// Test_discovery_DisableEntity tests the deleter.DeleteEntity() function.
+// Test_discovery_DisableEntity tests the enabler.DisableEntity() function.
 func Test_discovery_DisableEntity(t *testing.T) {
 	tests := []struct {
 		name           string
-		client         Deleter
+		client         Enabler
 		printer        Printer
 		expectedOutput string
 		outWriter      io.Writer
@@ -2113,14 +2113,14 @@ func Test_discovery_DisableEntity(t *testing.T) {
 		// Working case
 		{
 			name:           "DeleteEntity correctly prints the deletion confirmation with the pretty printer",
-			client:         new(mocks.WorkingDeleter),
+			client:         new(mocks.WorkingEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
 			name:           "DeleteEntity correctly prints an object with JSON ugly printer",
-			client:         new(mocks.WorkingDeleter),
+			client:         new(mocks.WorkingEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
 			err:            nil,
@@ -2129,7 +2129,7 @@ func Test_discovery_DisableEntity(t *testing.T) {
 		// Error case
 		{
 			name:           "Delete returns 400 Bad Request",
-			client:         new(mocks.FailingDeleter),
+			client:         new(mocks.FailingEnabler),
 			printer:        nil,
 			expectedOutput: "",
 			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
@@ -2142,11 +2142,11 @@ func Test_discovery_DisableEntity(t *testing.T) {
 			],
 			"timestamp": "2025-10-23T22:35:38.345647200Z"
 			}`),
-			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+			}, "Could not disable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
 		},
 		{
 			name:      "Printing fails",
-			client:    new(mocks.WorkingDeleter),
+			client:    new(mocks.WorkingEnabler),
 			printer:   nil,
 			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
 			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
@@ -2172,7 +2172,7 @@ func Test_discovery_DisableEntity(t *testing.T) {
 			id, err := uuid.Parse("5f125024-1e5e-4591-9fee-365dc20eeeed")
 			require.NoError(t, err)
 			d := NewDiscovery(&ios, viper.New(), "")
-			err = d.DeleteEntity(tc.client, id, tc.printer)
+			err = d.DisableEntity(tc.client, id, tc.printer)
 
 			if tc.err != nil {
 				require.Error(t, err)
@@ -2380,11 +2380,11 @@ func Test_discovery_SearchCountBucket(t *testing.T) {
 	}
 }
 
-// Test_discovery_SearchDeleteEntity tests the searchDeleter.SearchDeleteEntity() function.
+// Test_discovery_SearchEnableEntity tests the searchEnabler.EnableEntity() function.
 func Test_discovery_SearchEnableEntity(t *testing.T) {
 	tests := []struct {
 		name           string
-		client         SearchDeleter
+		client         SearchEnabler
 		printer        Printer
 		expectedOutput string
 		outWriter      io.Writer
@@ -2393,14 +2393,14 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 		// Working case
 		{
 			name:           "SearchDeleteEntity correctly prints the deletion confirmation with the pretty printer",
-			client:         new(mocks.WorkingSearchDeleter),
+			client:         new(mocks.WorkingSearchEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
 			name:           "SearchDeleteEntity correctly prints an object with JSON ugly printer",
-			client:         new(mocks.WorkingSearchDeleter),
+			client:         new(mocks.WorkingSearchEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
 			err:            nil,
@@ -2409,7 +2409,7 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 		// Error case
 		{
 			name:           "Delete returns 400 Bad Request",
-			client:         new(mocks.FailingSearchDeleterDeleteFails),
+			client:         new(mocks.FailingSearchEnablerEnableFails),
 			printer:        nil,
 			expectedOutput: "",
 			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
@@ -2422,18 +2422,18 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 			],
 			"timestamp": "2025-10-23T22:35:38.345647200Z"
 			}`),
-			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+			}, "Could not enable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
 		},
 		{
 			name:           "Delete fails because it cannot parse UUID",
-			client:         new(mocks.FailingSearchDeleterParsingUUIDFails),
+			client:         new(mocks.FailingSearchEnablerParsingUUIDFails),
 			printer:        nil,
 			expectedOutput: "",
-			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not delete entity with name \"MongoDB Atlas Server\""),
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not enable entity with name \"MongoDB Atlas Server\""),
 		},
 		{
 			name:           "Search returns 404 Not Found",
-			client:         new(mocks.FailingSearchDeleterSearchFails),
+			client:         new(mocks.FailingSearchEnablerSearchFails),
 			printer:        nil,
 			expectedOutput: "",
 			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
@@ -2450,7 +2450,7 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 		},
 		{
 			name:      "Printing fails",
-			client:    new(mocks.WorkingSearchDeleter),
+			client:    new(mocks.WorkingSearchEnabler),
 			printer:   nil,
 			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
 			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
@@ -2474,7 +2474,7 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 			}
 
 			d := NewDiscovery(&ios, viper.New(), "")
-			err := d.SearchDeleteEntity(tc.client, "MongoDB Atlas Server", tc.printer)
+			err := d.SearchEnableEntity(tc.client, "MongoDB Atlas Server", tc.printer)
 
 			if tc.err != nil {
 				require.Error(t, err)
@@ -2489,11 +2489,11 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 	}
 }
 
-// Test_discovery_SearchDeleteEntity tests the searchDeleter.SearchDeleteEntity() function.
+// Test_discovery_SearchDisableEntity tests the searchEnabler.DisableEntity() function.
 func Test_discovery_SearchDisableEntity(t *testing.T) {
 	tests := []struct {
 		name           string
-		client         SearchDeleter
+		client         SearchEnabler
 		printer        Printer
 		expectedOutput string
 		outWriter      io.Writer
@@ -2502,14 +2502,14 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 		// Working case
 		{
 			name:           "SearchDeleteEntity correctly prints the deletion confirmation with the pretty printer",
-			client:         new(mocks.WorkingSearchDeleter),
+			client:         new(mocks.WorkingSearchEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
 			name:           "SearchDeleteEntity correctly prints an object with JSON ugly printer",
-			client:         new(mocks.WorkingSearchDeleter),
+			client:         new(mocks.WorkingSearchEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
 			err:            nil,
@@ -2518,7 +2518,7 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 		// Error case
 		{
 			name:           "Delete returns 400 Bad Request",
-			client:         new(mocks.FailingSearchDeleterDeleteFails),
+			client:         new(mocks.FailingSearchEnablerEnableFails),
 			printer:        nil,
 			expectedOutput: "",
 			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
@@ -2531,18 +2531,18 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 			],
 			"timestamp": "2025-10-23T22:35:38.345647200Z"
 			}`),
-			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+			}, "Could not disable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
 		},
 		{
 			name:           "Delete fails because it cannot parse UUID",
-			client:         new(mocks.FailingSearchDeleterParsingUUIDFails),
+			client:         new(mocks.FailingSearchEnablerParsingUUIDFails),
 			printer:        nil,
 			expectedOutput: "",
-			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not delete entity with name \"MongoDB Atlas Server\""),
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not disable entity with name \"MongoDB Atlas Server\""),
 		},
 		{
 			name:           "Search returns 404 Not Found",
-			client:         new(mocks.FailingSearchDeleterSearchFails),
+			client:         new(mocks.FailingSearchEnablerSearchFails),
 			printer:        nil,
 			expectedOutput: "",
 			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
@@ -2559,7 +2559,7 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 		},
 		{
 			name:      "Printing fails",
-			client:    new(mocks.WorkingSearchDeleter),
+			client:    new(mocks.WorkingSearchEnabler),
 			printer:   nil,
 			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
 			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
@@ -2583,7 +2583,7 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 			}
 
 			d := NewDiscovery(&ios, viper.New(), "")
-			err := d.SearchDeleteEntity(tc.client, "MongoDB Atlas Server", tc.printer)
+			err := d.SearchDisableEntity(tc.client, "MongoDB Atlas Server", tc.printer)
 
 			if tc.err != nil {
 				require.Error(t, err)
