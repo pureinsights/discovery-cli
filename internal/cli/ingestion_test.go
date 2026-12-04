@@ -306,7 +306,7 @@ func Test_discovery_ResetSeed(t *testing.T) {
 			name:           "ResetSeed prints the reset metadatas with the ugly printer",
 			client:         new(mocks.WorkingSeedController),
 			printer:        nil,
-			expectedOutput: "{\"acknowledged\":true}\n",
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 

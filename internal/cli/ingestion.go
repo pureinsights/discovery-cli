@@ -67,7 +67,7 @@ func (d *discovery) ResetSeed(client IngestionSeedController, name string, print
 	}
 
 	if printer == nil {
-		printer = JsonObjectPrinter(false)
+		printer = JsonObjectPrinter(true)
 	}
 
 	return printer(*d.IOStreams(), resetResult)
