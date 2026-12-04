@@ -885,10 +885,10 @@ func (g *WorkingEnabler) Disable(uuid.UUID) (gjson.Result, error) {
 	}`), nil
 }
 
-// FailingEnabler mocks the enabler interface when the Delete() method fails.
+// FailingEnabler mocks the enabler interface when the Enable() and Disable() method fails.
 type FailingEnabler struct{}
 
-// Get returns a working processor as if the request worked successfully.
+// Enable returns a failed response for UUID
 func (g *FailingEnabler) Enable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Result{}, discoveryPackage.Error{
 		Status: http.StatusBadRequest,
@@ -903,6 +903,7 @@ func (g *FailingEnabler) Enable(uuid.UUID) (gjson.Result, error) {
 	}
 }
 
+// Disable returns a failed response for UUID
 func (g *FailingEnabler) Disable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Result{}, discoveryPackage.Error{
 		Status: http.StatusBadRequest,
@@ -920,14 +921,14 @@ func (g *FailingEnabler) Disable(uuid.UUID) (gjson.Result, error) {
 // WorkingSearchEnabler correctly finds the entity by its name and enables or disables it with its ID.
 type WorkingSearchEnabler struct{}
 
-// Get returns a working processor as if the request worked successfully.
+// Enable returns a response as if the request worked successfully.
 func (g *WorkingSearchEnabler) Enable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{
 		"acknowledged": true
 	}`), nil
 }
 
-// Get returns a working processor as if the request worked successfully.
+// Disable returns a response as if the request worked successfully.
 func (g *WorkingSearchEnabler) Disable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{
 		"acknowledged": true
@@ -970,7 +971,7 @@ func (g *WorkingSearchEnabler) GetAll() ([]gjson.Result, error) {
 	return gjson.Parse(`[]`).Array(), nil
 }
 
-// FailingSearchDeleterSearchFails fails in the SearchByName() function.
+// FailingSearchEnablerSearchFails fails in the SearchByName() function.
 type FailingSearchEnablerSearchFails struct{}
 
 // SearchByName returns a not found error, so the entity does not exist.
@@ -988,22 +989,22 @@ func (g *FailingSearchEnablerSearchFails) SearchByName(name string) (gjson.Resul
 	}
 }
 
-// Search implements the searchDeleter interface.
+// Search implements the searchEnabler interface.
 func (g *FailingSearchEnablerSearchFails) Search(gjson.Result) ([]gjson.Result, error) {
 	return gjson.Parse(`[]`).Array(), nil
 }
 
-// Get implements the searchDeleter interface.
+// Get implements the searchEnabler interface.
 func (g *FailingSearchEnablerSearchFails) Get(uuid.UUID) (gjson.Result, error) {
 	return gjson.Result{}, nil
 }
 
-// GetAll implements the searchDeleter interface.
+// GetAll implements the searchEnabler interface.
 func (g *FailingSearchEnablerSearchFails) GetAll() ([]gjson.Result, error) {
 	return gjson.Parse(`[]`).Array(), nil
 }
 
-// Get returns a working processor as if the request worked successfully.
+// Enable returns an error.
 func (g *FailingSearchEnablerSearchFails) Enable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Result{}, discoveryPackage.Error{
 		Status: http.StatusBadRequest,
@@ -1018,7 +1019,7 @@ func (g *FailingSearchEnablerSearchFails) Enable(uuid.UUID) (gjson.Result, error
 	}
 }
 
-// Get returns a working processor as if the request worked successfully.
+// Disable returns an error.
 func (g *FailingSearchEnablerSearchFails) Disable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Result{}, discoveryPackage.Error{
 		Status: http.StatusBadRequest,
