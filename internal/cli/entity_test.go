@@ -2013,6 +2013,180 @@ func Test_discovery_DeleteEntity(t *testing.T) {
 	}
 }
 
+// Test_discovery_EnableEntity tests the deleter.DeleteEntity() function.
+func Test_discovery_EnableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         Deleter
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "DeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			client:         new(mocks.WorkingDeleter),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "DeleteEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingDeleter),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Delete returns 400 Bad Request",
+			client:         new(mocks.FailingDeleter),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingDeleter),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			id, err := uuid.Parse("5f125024-1e5e-4591-9fee-365dc20eeeed")
+			require.NoError(t, err)
+			d := NewDiscovery(&ios, viper.New(), "")
+			err = d.DeleteEntity(tc.client, id, tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
+// Test_discovery_DisableEntity tests the deleter.DeleteEntity() function.
+func Test_discovery_DisableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         Deleter
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "DeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			client:         new(mocks.WorkingDeleter),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "DeleteEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingDeleter),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Delete returns 400 Bad Request",
+			client:         new(mocks.FailingDeleter),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingDeleter),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			id, err := uuid.Parse("5f125024-1e5e-4591-9fee-365dc20eeeed")
+			require.NoError(t, err)
+			d := NewDiscovery(&ios, viper.New(), "")
+			err = d.DeleteEntity(tc.client, id, tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
 // Test_discovery_SearchDeleteEntity tests the searchDeleter.SearchDeleteEntity() function.
 func Test_discovery_SearchDeleteEntity(t *testing.T) {
 	tests := []struct {
@@ -2192,6 +2366,224 @@ func Test_discovery_SearchCountBucket(t *testing.T) {
 
 			d := NewDiscovery(&ios, viper.New(), "")
 			err := d.SearchCountBucket(tc.client, tc.contentProvider, "MongoDB Atlas Server", tc.filters, tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
+// Test_discovery_SearchDeleteEntity tests the searchDeleter.SearchDeleteEntity() function.
+func Test_discovery_SearchEnableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         SearchDeleter
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "SearchDeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			client:         new(mocks.WorkingSearchDeleter),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "SearchDeleteEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingSearchDeleter),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Delete returns 400 Bad Request",
+			client:         new(mocks.FailingSearchDeleterDeleteFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:           "Delete fails because it cannot parse UUID",
+			client:         new(mocks.FailingSearchDeleterParsingUUIDFails),
+			printer:        nil,
+			expectedOutput: "",
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not delete entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:           "Search returns 404 Not Found",
+			client:         new(mocks.FailingSearchDeleterSearchFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusNotFound,
+				Body: gjson.Parse(`{
+	"status": 404,
+	"code": 1003,
+	"messages": [
+		"Entity not found: entity with name "MongoDB Atlas Server" does not exist"
+	],
+	"timestamp": "2025-09-30T15:38:42.885125200Z"
+}`),
+			}, "Could not search for entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingSearchDeleter),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			d := NewDiscovery(&ios, viper.New(), "")
+			err := d.SearchDeleteEntity(tc.client, "MongoDB Atlas Server", tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
+// Test_discovery_SearchDeleteEntity tests the searchDeleter.SearchDeleteEntity() function.
+func Test_discovery_SearchDisableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         SearchDeleter
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "SearchDeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			client:         new(mocks.WorkingSearchDeleter),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "SearchDeleteEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingSearchDeleter),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Delete returns 400 Bad Request",
+			client:         new(mocks.FailingSearchDeleterDeleteFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not delete entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:           "Delete fails because it cannot parse UUID",
+			client:         new(mocks.FailingSearchDeleterParsingUUIDFails),
+			printer:        nil,
+			expectedOutput: "",
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not delete entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:           "Search returns 404 Not Found",
+			client:         new(mocks.FailingSearchDeleterSearchFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusNotFound,
+				Body: gjson.Parse(`{
+	"status": 404,
+	"code": 1003,
+	"messages": [
+		"Entity not found: entity with name "MongoDB Atlas Server" does not exist"
+	],
+	"timestamp": "2025-09-30T15:38:42.885125200Z"
+}`),
+			}, "Could not search for entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingSearchDeleter),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			d := NewDiscovery(&ios, viper.New(), "")
+			err := d.SearchDeleteEntity(tc.client, "MongoDB Atlas Server", tc.printer)
 
 			if tc.err != nil {
 				require.Error(t, err)
