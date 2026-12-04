@@ -23,6 +23,11 @@ func (c *WorkingSeedController) Halt(uuid.UUID) ([]gjson.Result, error) {
 	return gjson.Parse(`[{"id":"a056c7fb-0ca1-45f6-97ea-ec849a0701fd","status":202}, {"id":"365d3ce3-4ea6-47a8-ada5-4ab4bedcbb3b","status":202}]`).Array(), nil
 }
 
+// Halt returns the results of reseting a seed.
+func (c *WorkingSeedController) Reset(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{"acknowledged":true}`), nil
+}
+
 // FailingSeedControllerGetEntityIdFails simulates a failing IngestionSeedController when GetEntityId fails.
 type FailingSeedControllerGetEntityIdFails struct {
 	SearcherIDNotUUID
@@ -36,6 +41,11 @@ func (c *FailingSeedControllerGetEntityIdFails) Start(uuid.UUID, discoveryPackag
 // Halt implements the interface.
 func (c *FailingSeedControllerGetEntityIdFails) Halt(uuid.UUID) ([]gjson.Result, error) {
 	return gjson.Parse(`[{"id":"a056c7fb-0ca1-45f6-97ea-ec849a0701fd","status":202}, {"id":"365d3ce3-4ea6-47a8-ada5-4ab4bedcbb3b","status":202}]`).Array(), nil
+}
+
+// Reset implements the interface.
+func (c *FailingSeedControllerGetEntityIdFails) Reset(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{"acknowledged":true}`), nil
 }
 
 // FailingSeedControllerStartFails simulates when starting a seed execution fails.
@@ -58,6 +68,21 @@ func (c *FailingSeedControllerStartFails) Start(uuid.UUID, discoveryPackage.Scan
 // Halt implements the IngestionSeedController interface.
 func (c *FailingSeedControllerStartFails) Halt(uuid.UUID) ([]gjson.Result, error) {
 	return []gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusNotFound,
+		Body: gjson.Parse(`{
+			"status": 404,
+			"code": 1003,
+			"messages": [
+				"Seed not found: 986ce864-af76-4fcb-8b4f-f4e4c6ab0951"
+			],
+			"timestamp": "2025-10-16T00:15:31.888410500Z"
+		}`),
+	}
+}
+
+// Reset implements the IngestionSeedController interface.
+func (c *FailingSeedControllerStartFails) Reset(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
 		Status: http.StatusNotFound,
 		Body: gjson.Parse(`{
 			"status": 404,
