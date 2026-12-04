@@ -14,6 +14,8 @@ import (
 )
 
 const (
+	// Search Error message.
+	SearchErrorMessage = "Could not search for entity with name %q"
 	// EqualsFilter contains the JSON string for the Equals DSL filter.
 	EqualsFilter = `{
 	"equals": {
@@ -408,7 +410,7 @@ type SearchDeleter interface {
 func (d discovery) SearchDeleteEntity(client SearchDeleter, name string, printer Printer) error {
 	result, err := d.searchEntity(client, name)
 	if err != nil {
-		return NewErrorWithCause(ErrorExitCode, err, "Could not search for entity with name %q", name)
+		return NewErrorWithCause(ErrorExitCode, err, SearchErrorMessage, name)
 	}
 
 	deleteId, err := uuid.Parse(result.Get("id").String())
@@ -451,7 +453,7 @@ type SearchEnabler interface {
 func (d discovery) SearchEnableEntity(client SearchEnabler, name string, printer Printer) error {
 	result, err := d.searchEntity(client, name)
 	if err != nil {
-		return NewErrorWithCause(ErrorExitCode, err, "Could not search for entity with name %q", name)
+		return NewErrorWithCause(ErrorExitCode, err, SearchErrorMessage, name)
 	}
 
 	enableId, err := uuid.Parse(result.Get("id").String())
@@ -466,7 +468,7 @@ func (d discovery) SearchEnableEntity(client SearchEnabler, name string, printer
 func (d discovery) SearchDisableEntity(client SearchEnabler, name string, printer Printer) error {
 	result, err := d.searchEntity(client, name)
 	if err != nil {
-		return NewErrorWithCause(ErrorExitCode, err, "Could not search for entity with name %q", name)
+		return NewErrorWithCause(ErrorExitCode, err, SearchErrorMessage, name)
 	}
 
 	disableId, err := uuid.Parse(result.Get("id").String())
