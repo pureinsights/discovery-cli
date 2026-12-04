@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	Version = "v2.14.0-develop"
+	Version = "v2.15.0-develop"
 )
 
 // NewVersionCommand creates the discovery version command that gets the status of every Discovery product.
