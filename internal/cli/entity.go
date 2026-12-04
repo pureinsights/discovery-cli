@@ -14,6 +14,8 @@ import (
 )
 
 const (
+	// Search Error message.
+	SearchErrorMessage = "Could not search for entity with name %q"
 	// EqualsFilter contains the JSON string for the Equals DSL filter.
 	EqualsFilter = `{
 	"equals": {
@@ -363,6 +365,40 @@ func (d discovery) DeleteEntity(client Deleter, id uuid.UUID, printer Printer) e
 	return printer(*d.IOStreams(), object)
 }
 
+// Enabler is the interface that implements the enable and disable method.
+type Enabler interface {
+	Enable(id uuid.UUID) (gjson.Result, error)
+	Disable(id uuid.UUID) (gjson.Result, error)
+}
+
+// EnableEntity enables an entity with the received ID and prints the result using the given printer.
+func (d discovery) EnableEntity(client Enabler, id uuid.UUID, printer Printer) error {
+	object, err := client.Enable(id)
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, "Could not enable entity with id %q", id.String())
+	}
+
+	if printer == nil {
+		printer = JsonObjectPrinter(true)
+	}
+
+	return printer(*d.IOStreams(), object)
+}
+
+// DisableEntity disables an entity with the received ID and prints the result using the given printer.
+func (d discovery) DisableEntity(client Enabler, id uuid.UUID, printer Printer) error {
+	object, err := client.Disable(id)
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, "Could not disable entity with id %q", id.String())
+	}
+
+	if printer == nil {
+		printer = JsonObjectPrinter(true)
+	}
+
+	return printer(*d.IOStreams(), object)
+}
+
 // SearchDeleter is the interface that implements the delete method that works with names.
 type SearchDeleter interface {
 	Deleter
@@ -374,7 +410,7 @@ type SearchDeleter interface {
 func (d discovery) SearchDeleteEntity(client SearchDeleter, name string, printer Printer) error {
 	result, err := d.searchEntity(client, name)
 	if err != nil {
-		return NewErrorWithCause(ErrorExitCode, err, "Could not search for entity with name %q", name)
+		return NewErrorWithCause(ErrorExitCode, err, SearchErrorMessage, name)
 	}
 
 	deleteId, err := uuid.Parse(result.Get("id").String())
@@ -404,4 +440,40 @@ func (d discovery) SearchCountBucket(client Searcher, contentProvider func(strin
 
 	bucketName := result.Get("name").String()
 	return d.CountBucket(contentProvider(bucketName), bucketName, filters, printer)
+}
+
+// SearchEnabler is the interface that implements the enable and disable method that works with names.
+type SearchEnabler interface {
+	Enabler
+	Searcher
+}
+
+// SearchEnableEntity searches for the entity with the given name and then enables it.
+// It then prints out the results using the printer parameter.
+func (d discovery) SearchEnableEntity(client SearchEnabler, name string, printer Printer) error {
+	result, err := d.searchEntity(client, name)
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, SearchErrorMessage, name)
+	}
+
+	enableId, err := uuid.Parse(result.Get("id").String())
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, "Could not enable entity with name %q", name)
+	}
+	return d.EnableEntity(client, enableId, printer)
+}
+
+// SearchDisableEntity searches for the entity with the given name and then disable it.
+// It then prints out the results using the printer parameter.
+func (d discovery) SearchDisableEntity(client SearchEnabler, name string, printer Printer) error {
+	result, err := d.searchEntity(client, name)
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, SearchErrorMessage, name)
+	}
+
+	disableId, err := uuid.Parse(result.Get("id").String())
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, "Could not disable entity with name %q", name)
+	}
+	return d.DisableEntity(client, disableId, printer)
 }
