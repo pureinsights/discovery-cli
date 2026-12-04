@@ -206,7 +206,7 @@ func TestNewResetCommand(t *testing.T) {
 			outGolden: "NewResetCommand_Out_SeedNotFound",
 			errGolden: "NewResetCommand_Err_SeedNotFound",
 			outBytes:  []byte(nil),
-			errBytes:  testutils.Read(t, "NewResetCommand_Err_ErrorSeedNotFound"),
+			errBytes:  testutils.Read(t, "NewResetCommand_Err_SeedNotFound"),
 			responses: map[string]testutils.MockResponse{
 				"POST:/v2/seed/search": {
 					StatusCode: http.StatusNotFound,
