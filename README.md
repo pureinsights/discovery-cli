@@ -2860,7 +2860,7 @@ discovery ingestion seed-schedule enable "my-seed-schedule"
 ```
 
 ###### Disable
-`delete` is the command used to disable Discovery Ingestion's seed schedules. The user must send a name or UUID to disable a specific seed schedule.
+`disable` is the command used to disable Discovery Ingestion's seed schedules. The user must send a name or UUID to disable a specific seed schedule.
 
 Usage: `discovery ingestion seed-schedule disable <seed-schedule> [flags]`
 
