@@ -442,11 +442,11 @@ func (d discovery) SearchCountBucket(client Searcher, contentProvider func(strin
 
 // SearchEnabler is the interface that implements the enable and disable method that works with names.
 type SearchEnabler interface {
-	Deleter
+	Enabler
 	Searcher
 }
 
-// SearchDeleteEntity searches for the entity with the given name and then deletes it.
+// SearchEnableEntity searches for the entity with the given name and then enables it.
 // It then prints out the results using the printer parameter.
 func (d discovery) SearchEnableEntity(client SearchEnabler, name string, printer Printer) error {
 	result, err := d.searchEntity(client, name)
@@ -454,14 +454,14 @@ func (d discovery) SearchEnableEntity(client SearchEnabler, name string, printer
 		return NewErrorWithCause(ErrorExitCode, err, "Could not search for entity with name %q", name)
 	}
 
-	deleteId, err := uuid.Parse(result.Get("id").String())
+	enableId, err := uuid.Parse(result.Get("id").String())
 	if err != nil {
-		return NewErrorWithCause(ErrorExitCode, err, "Could not delete entity with name %q", name)
+		return NewErrorWithCause(ErrorExitCode, err, "Could not enable entity with name %q", name)
 	}
-	return d.DeleteEntity(client, deleteId, printer)
+	return d.EnableEntity(client, enableId, printer)
 }
 
-// SearchDeleteEntity searches for the entity with the given name and then deletes it.
+// SearchDisableEntity searches for the entity with the given name and then disable it.
 // It then prints out the results using the printer parameter.
 func (d discovery) SearchDisableEntity(client SearchEnabler, name string, printer Printer) error {
 	result, err := d.searchEntity(client, name)
@@ -469,9 +469,9 @@ func (d discovery) SearchDisableEntity(client SearchEnabler, name string, printe
 		return NewErrorWithCause(ErrorExitCode, err, "Could not search for entity with name %q", name)
 	}
 
-	deleteId, err := uuid.Parse(result.Get("id").String())
+	disableId, err := uuid.Parse(result.Get("id").String())
 	if err != nil {
-		return NewErrorWithCause(ErrorExitCode, err, "Could not delete entity with name %q", name)
+		return NewErrorWithCause(ErrorExitCode, err, "Could not disable entity with name %q", name)
 	}
-	return d.DeleteEntity(client, deleteId, printer)
+	return d.DisableEntity(client, disableId, printer)
 }
