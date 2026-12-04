@@ -339,7 +339,7 @@ func Test_discovery_ResetSeed(t *testing.T) {
 			client:    new(mocks.WorkingSeedController),
 			printer:   nil,
 			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
-			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON Array"),
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
 		},
 	}
 
