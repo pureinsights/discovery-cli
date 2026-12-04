@@ -1050,12 +1050,12 @@ func (g *FailingSearchEnablerEnableFails) SearchByName(string) (gjson.Result, er
 	}`), nil
 }
 
-// Search implements the searchEeleter interface.
+// Search implements the searchEnabler interface.
 func (g *FailingSearchEnablerEnableFails) Search(gjson.Result) ([]gjson.Result, error) {
 	return gjson.Parse(`[]`).Array(), nil
 }
 
-// Get implements the searchEeleter interface.
+// Get implements the searchEnabler interface.
 func (g *FailingSearchEnablerEnableFails) Get(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{
 		"type": "mongo",
@@ -1068,7 +1068,7 @@ func (g *FailingSearchEnablerEnableFails) Get(uuid.UUID) (gjson.Result, error) {
 	}`), nil
 }
 
-// GetAll implements the searchDeleter interface.
+// GetAll implements the searchEnabler interface.
 func (g *FailingSearchEnablerEnableFails) GetAll() ([]gjson.Result, error) {
 	return gjson.Parse(`[]`).Array(), nil
 }
@@ -1103,7 +1103,7 @@ func (g *FailingSearchEnablerEnableFails) Disable(uuid.UUID) (gjson.Result, erro
 	}
 }
 
-// FailingSearchDeleterParsingUUIDFails fails when trying to parse the id in the received search result.
+// FailingSearchEnablerParsingUUIDFails fails when trying to parse the id in the received search result.
 type FailingSearchEnablerParsingUUIDFails struct{}
 
 // SearchByName returns a valid JSON.
