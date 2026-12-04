@@ -2025,14 +2025,14 @@ func Test_discovery_EnableEntity(t *testing.T) {
 	}{
 		// Working case
 		{
-			name:           "DeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			name:           "EnableEntity correctly prints the deletion confirmation with the pretty printer",
 			client:         new(mocks.WorkingEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
-			name:           "DeleteEntity correctly prints an object with JSON ugly printer",
+			name:           "EnableEntity correctly prints an object with JSON ugly printer",
 			client:         new(mocks.WorkingEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
@@ -2041,7 +2041,7 @@ func Test_discovery_EnableEntity(t *testing.T) {
 
 		// Error case
 		{
-			name:           "Delete returns 400 Bad Request",
+			name:           "Enable returns 400 Bad Request",
 			client:         new(mocks.FailingEnabler),
 			printer:        nil,
 			expectedOutput: "",
@@ -2112,14 +2112,14 @@ func Test_discovery_DisableEntity(t *testing.T) {
 	}{
 		// Working case
 		{
-			name:           "DeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			name:           "DisableEntity correctly prints the deletion confirmation with the pretty printer",
 			client:         new(mocks.WorkingEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
-			name:           "DeleteEntity correctly prints an object with JSON ugly printer",
+			name:           "DisableEntity correctly prints an object with JSON ugly printer",
 			client:         new(mocks.WorkingEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
@@ -2128,7 +2128,7 @@ func Test_discovery_DisableEntity(t *testing.T) {
 
 		// Error case
 		{
-			name:           "Delete returns 400 Bad Request",
+			name:           "Disable returns 400 Bad Request",
 			client:         new(mocks.FailingEnabler),
 			printer:        nil,
 			expectedOutput: "",
@@ -2392,14 +2392,14 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 	}{
 		// Working case
 		{
-			name:           "SearchDeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			name:           "SearchEnableEntity correctly prints the enable confirmation with the pretty printer",
 			client:         new(mocks.WorkingSearchEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
-			name:           "SearchDeleteEntity correctly prints an object with JSON ugly printer",
+			name:           "SearchEnableEntity correctly prints an object with JSON ugly printer",
 			client:         new(mocks.WorkingSearchEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
@@ -2408,7 +2408,7 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 
 		// Error case
 		{
-			name:           "Delete returns 400 Bad Request",
+			name:           "Enable returns 400 Bad Request",
 			client:         new(mocks.FailingSearchEnablerEnableFails),
 			printer:        nil,
 			expectedOutput: "",
@@ -2425,7 +2425,7 @@ func Test_discovery_SearchEnableEntity(t *testing.T) {
 			}, "Could not enable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
 		},
 		{
-			name:           "Delete fails because it cannot parse UUID",
+			name:           "Enable fails because it cannot parse UUID",
 			client:         new(mocks.FailingSearchEnablerParsingUUIDFails),
 			printer:        nil,
 			expectedOutput: "",
@@ -2501,14 +2501,14 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 	}{
 		// Working case
 		{
-			name:           "SearchDeleteEntity correctly prints the deletion confirmation with the pretty printer",
+			name:           "SearchDisableEntity correctly prints the disable confirmation with the pretty printer",
 			client:         new(mocks.WorkingSearchEnabler),
 			printer:        nil,
 			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
 			err:            nil,
 		},
 		{
-			name:           "SearchDeleteEntity correctly prints an object with JSON ugly printer",
+			name:           "SearchDisableEntity correctly prints an object with JSON ugly printer",
 			client:         new(mocks.WorkingSearchEnabler),
 			printer:        JsonObjectPrinter(false),
 			expectedOutput: "{\"acknowledged\":true}\n",
@@ -2517,7 +2517,7 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 
 		// Error case
 		{
-			name:           "Delete returns 400 Bad Request",
+			name:           "Disable",
 			client:         new(mocks.FailingSearchEnablerEnableFails),
 			printer:        nil,
 			expectedOutput: "",
@@ -2534,7 +2534,7 @@ func Test_discovery_SearchDisableEntity(t *testing.T) {
 			}, "Could not disable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
 		},
 		{
-			name:           "Delete fails because it cannot parse UUID",
+			name:           "Disable fails because it cannot parse UUID",
 			client:         new(mocks.FailingSearchEnablerParsingUUIDFails),
 			printer:        nil,
 			expectedOutput: "",
