@@ -867,3 +867,287 @@ func (c *FailingContentController) Count(filters gjson.Result) (gjson.Result, er
 		Body:   gjson.Parse(`{"status": 500, "code": 5000, "messages": ["Internal server error"]}`),
 	}
 }
+
+// WorkingEnabler mocks when the enabler interface works correctly.
+type WorkingEnabler struct{}
+
+// Get returns a working processor as if the request worked successfully.
+func (g *WorkingEnabler) Enable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"acknowledged": true
+	}`), nil
+}
+
+// Get returns a working processor as if the request worked successfully.
+func (g *WorkingEnabler) Disable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"acknowledged": true
+	}`), nil
+}
+
+// FailingEnabler mocks the enabler interface when the Enable() and Disable() method fails.
+type FailingEnabler struct{}
+
+// Enable returns a failed response for UUID
+func (g *FailingEnabler) Enable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusBadRequest,
+		Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+	}
+}
+
+// Disable returns a failed response for UUID
+func (g *FailingEnabler) Disable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusBadRequest,
+		Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+	}
+}
+
+// WorkingSearchEnabler correctly finds the entity by its name and enables or disables it with its ID.
+type WorkingSearchEnabler struct{}
+
+// Enable returns a response as if the request worked successfully.
+func (g *WorkingSearchEnabler) Enable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"acknowledged": true
+	}`), nil
+}
+
+// Disable returns a response as if the request worked successfully.
+func (g *WorkingSearchEnabler) Disable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"acknowledged": true
+	}`), nil
+}
+
+// SearchByName returns a valid JSON.
+func (g *WorkingSearchEnabler) SearchByName(string) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"type": "mongo",
+		"name": "MongoDB text processor",
+		"labels": [],
+		"active": true,
+		"id": "5f125024-1e5e-4591-9fee-365dc20eeeed",
+		"creationTimestamp": "2025-08-14T18:02:38Z",
+		"lastUpdatedTimestamp": "2025-08-18T20:55:43Z"
+	}`), nil
+}
+
+// Search implements the searchEnabler interface.
+func (g *WorkingSearchEnabler) Search(gjson.Result) ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Get implements the searchEnabler interface.
+func (g *WorkingSearchEnabler) Get(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"type": "mongo",
+		"name": "MongoDB text processor",
+		"labels": [],
+		"active": true,
+		"id": "5f125024-1e5e-4591-9fee-365dc20eeeed",
+		"creationTimestamp": "2025-08-14T18:02:38Z",
+		"lastUpdatedTimestamp": "2025-08-18T20:55:43Z"
+	}`), nil
+}
+
+// GetAll implements the searchEnabler interface.
+func (g *WorkingSearchEnabler) GetAll() ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// FailingSearchEnablerSearchFails fails in the SearchByName() function.
+type FailingSearchEnablerSearchFails struct{}
+
+// SearchByName returns a not found error, so the entity does not exist.
+func (g *FailingSearchEnablerSearchFails) SearchByName(name string) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusNotFound,
+		Body: gjson.Parse(fmt.Sprintf(`{
+	"status": 404,
+	"code": 1003,
+	"messages": [
+		"Entity not found: entity with name %q does not exist"
+	],
+	"timestamp": "2025-09-30T15:38:42.885125200Z"
+}`, name)),
+	}
+}
+
+// Search implements the searchEnabler interface.
+func (g *FailingSearchEnablerSearchFails) Search(gjson.Result) ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Get implements the searchEnabler interface.
+func (g *FailingSearchEnablerSearchFails) Get(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, nil
+}
+
+// GetAll implements the searchEnabler interface.
+func (g *FailingSearchEnablerSearchFails) GetAll() ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Enable returns an error.
+func (g *FailingSearchEnablerSearchFails) Enable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusBadRequest,
+		Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+	}
+}
+
+// Disable returns an error.
+func (g *FailingSearchEnablerSearchFails) Disable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusBadRequest,
+		Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+	}
+}
+
+// FailingSearchEnablerEnableFails fails in the EnableEntity() function.
+type FailingSearchEnablerEnableFails struct{}
+
+// SearchByName returns a valid JSON.
+func (g *FailingSearchEnablerEnableFails) SearchByName(string) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"type": "mongo",
+		"name": "MongoDB text processor",
+		"labels": [],
+		"active": true,
+		"id": "5f125024-1e5e-4591-9fee-365dc20eeeed",
+		"creationTimestamp": "2025-08-14T18:02:38Z",
+		"lastUpdatedTimestamp": "2025-08-18T20:55:43Z"
+	}`), nil
+}
+
+// Search implements the searchEnabler interface.
+func (g *FailingSearchEnablerEnableFails) Search(gjson.Result) ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Get implements the searchEnabler interface.
+func (g *FailingSearchEnablerEnableFails) Get(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"type": "mongo",
+		"name": "MongoDB text processor",
+		"labels": [],
+		"active": true,
+		"id": "5f125024-1e5e-4591-9fee-365dc20eeeed",
+		"creationTimestamp": "2025-08-14T18:02:38Z",
+		"lastUpdatedTimestamp": "2025-08-18T20:55:43Z"
+	}`), nil
+}
+
+// GetAll implements the searchEnabler interface.
+func (g *FailingSearchEnablerEnableFails) GetAll() ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Enable fails due to bad request.
+func (g *FailingSearchEnablerEnableFails) Enable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusBadRequest,
+		Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+	}
+}
+
+// Disable fails due to bad request.
+func (g *FailingSearchEnablerEnableFails) Disable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusBadRequest,
+		Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+	}
+}
+
+// FailingSearchEnablerParsingUUIDFails fails when trying to parse the id in the received search result.
+type FailingSearchEnablerParsingUUIDFails struct{}
+
+// SearchByName returns a valid JSON.
+func (g *FailingSearchEnablerParsingUUIDFails) SearchByName(string) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"type": "mongo",
+		"name": "MongoDB text processor",
+		"labels": [],
+		"active": true,
+		"id": "notuuid",
+		"creationTimestamp": "2025-08-14T18:02:38Z",
+		"lastUpdatedTimestamp": "2025-08-18T20:55:43Z"
+	}`), nil
+}
+
+// Search implements the searchEnabler interface.
+func (g *FailingSearchEnablerParsingUUIDFails) Search(gjson.Result) ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Get implements the searchEnabler interface.
+func (g *FailingSearchEnablerParsingUUIDFails) Get(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{
+		"type": "mongo",
+		"name": "MongoDB text processor",
+		"labels": [],
+		"active": true,
+		"id": "notuuid",
+		"creationTimestamp": "2025-08-14T18:02:38Z",
+		"lastUpdatedTimestamp": "2025-08-18T20:55:43Z"
+	}`), nil
+}
+
+// GetAll implements the searchEnabler interface.
+func (g *FailingSearchEnablerParsingUUIDFails) GetAll() ([]gjson.Result, error) {
+	return gjson.Parse(`[]`).Array(), nil
+}
+
+// Enable implements the searchEnabler interface.
+func (g *FailingSearchEnablerParsingUUIDFails) Enable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, nil
+}
+
+// Disable implements the searchEnabler interface.
+func (g *FailingSearchEnablerParsingUUIDFails) Disable(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, nil
+}
