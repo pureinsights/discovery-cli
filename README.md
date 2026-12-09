@@ -2352,7 +2352,7 @@ discovery ingestion seed store --data '{"type":"staging","name":"my-seed","label
 ```
 
 ###### Delete
-`delete` is the command used to delete Discovery Ingestion's seeds. The user must send a name or UUID to delete a specific seed.
+`delete` is the command used to delete Discovery Ingestion's seeds and executions. The user must send a name or UUID to delete a specific seed.
 
 Usage: `discovery ingestion seed delete [flags] <arg>`
 
@@ -2369,6 +2369,9 @@ Flags:
 `-p, --profile`:
 (Optional, string) Set the configuration profile that will execute the command.
 
+`-e, --execution`:
+(Optional, uuid) The UUID of the execution that will be deleted
+
 Examples:
 
 ```bash
@@ -2382,6 +2385,14 @@ discovery ingestion seed delete 04536687-f083-4353-8ecc-b7348e14b748
 ```bash
 # Delete a seed by name
 discovery ingestion seed delete "my-seed"
+{
+  "acknowledged": true
+}
+```
+
+```bash
+# Delete a seed execution
+discovery ingesiton seed delete "my-seed" --execution "01a25b11-1758-797d-ae1a-68423b085f31"
 {
   "acknowledged": true
 }

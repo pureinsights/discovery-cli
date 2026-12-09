@@ -1,0 +1,11 @@
+Error: Could not delete entity with id "01a25b11-1758-797d-ae1a-68423b085f31"
+status: 409, body: {
+					    "status": 409,
+					    "code": 4001,
+					    "messages": [
+					        "The seed execution must be inactive to be deleted, but is RUNNING"
+					    ],
+					    "timestamp": "2026-12-09T14:47:12.490077Z"
+					}
+
+

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/pureinsights/discovery-cli/v2/discovery"
 	discoveryPackage "github.com/pureinsights/discovery-cli/v2/discovery"
 	"github.com/pureinsights/discovery-cli/v2/internal/cli"
 	"github.com/pureinsights/discovery-cli/v2/internal/iostreams"
@@ -185,6 +186,94 @@ func TestNewDeleteCommand(t *testing.T) {
 					Assertions: func(t *testing.T, r *http.Request) {
 						assert.Equal(t, http.MethodDelete, r.Method)
 						assert.Equal(t, "/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239", r.URL.Path)
+						assert.Equal(t, "apiKey123", r.Header.Get("X-API-Key"))
+					},
+				},
+			},
+			err: nil,
+		},
+		{
+			name:      "Delete seed execution returns an acknowledged true",
+			args:      []string{"my-seed", "--execution", "01a25b11-1758-797d-ae1a-68423b085f31"},
+			url:       true,
+			apiKey:    "apiKey123",
+			outGolden: "NewDeleteCommand_Out_DeleteSeedExecutionReturnsObject",
+			errGolden: "NewDeleteCommand_Err_DeleteSeedExecutionReturnsObject",
+			outBytes:  testutils.Read(t, "NewDeleteCommand_Out_DeleteSeedExecutionReturnsObject"),
+			errBytes:  []byte(nil),
+			responses: map[string]testutils.MockResponse{
+				"POST:/v2/seed/search": {
+					StatusCode:  http.StatusOK,
+					ContentType: "application/json",
+					Body: `{
+			"content": [
+				{
+				"source": {
+					"type": "mongo",
+					"name": "my-seed",
+					"labels": [
+					{
+						"key": "A",
+						"value": "A"
+					}
+					],
+					"active": true,
+					"id": "3d51beef-8b90-40aa-84b5-033241dc6239",
+					"creationTimestamp": "2025-10-17T22:37:57Z",
+					"lastUpdatedTimestamp": "2025-10-17T22:37:57Z"
+				},
+				"highlight": {}
+			],
+			"pageable": {
+				"page": 0,
+				"size": 25,
+				"sort": []
+			},
+			"totalSize": 18,
+			"totalPages": 1,
+			"empty": false,
+			"size": 25,
+			"offset": 0,
+			"numberOfElements": 18,
+			"pageNumber": 0
+			}`,
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodPost, r.Method)
+						assert.Equal(t, "/v2/seed/search", r.URL.Path)
+						assert.Equal(t, "apiKey123", r.Header.Get("X-API-Key"))
+					},
+				},
+				"GET:/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239": {
+					StatusCode: http.StatusOK,
+					Body: `{
+					"type": "mongo",
+					"name": "my-seed",
+					"labels": [
+					{
+						"key": "A",
+						"value": "A"
+					}
+					],
+					"active": true,
+					"id": "3d51beef-8b90-40aa-84b5-033241dc6239",
+					"creationTimestamp": "2025-10-17T22:37:57Z",
+					"lastUpdatedTimestamp": "2025-10-17T22:37:57Z"
+				}`,
+					ContentType: "application/json",
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodGet, r.Method)
+						assert.Equal(t, "/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239", r.URL.Path)
+					},
+				},
+				"DELETE:/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239/execution/01a25b11-1758-797d-ae1a-68423b085f31": {
+					StatusCode:  http.StatusOK,
+					ContentType: "application/json",
+					Body: `{
+				"acknowledged": true
+			}`,
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodDelete, r.Method)
+						assert.Equal(t, "/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239/execution/01a25b11-1758-797d-ae1a-68423b085f31", r.URL.Path)
 						assert.Equal(t, "apiKey123", r.Header.Get("X-API-Key"))
 					},
 				},
@@ -410,6 +499,109 @@ func TestNewDeleteCommand(t *testing.T) {
 				},
 			},
 			err: cli.NewErrorWithCause(cli.ErrorExitCode, errors.New("invalid UUID length: 4"), "Could not delete entity with name \"test\""),
+		},
+		{
+			name:      "Delete seed execution in active status",
+			args:      []string{"my-seed", "--execution", "01a25b11-1758-797d-ae1a-68423b085f31"},
+			url:       true,
+			apiKey:    "apiKey123",
+			outGolden: "NewDeleteCommand_Out_DeleteSeedExecutionInActiveStatus",
+			errGolden: "NewDeleteCommand_Err_DeleteSeedExecutionInActiveStatus",
+			outBytes:  []byte(nil),
+			errBytes:  testutils.Read(t, "NewDeleteCommand_Err_DeleteSeedExecutionInActiveStatus"),
+			responses: map[string]testutils.MockResponse{
+				"POST:/v2/seed/search": {
+					StatusCode:  http.StatusOK,
+					ContentType: "application/json",
+					Body: `{
+			"content": [
+				{
+				"source": {
+					"type": "mongo",
+					"name": "my-seed",
+					"labels": [
+					{
+						"key": "A",
+						"value": "A"
+					}
+					],
+					"active": true,
+					"id": "3d51beef-8b90-40aa-84b5-033241dc6239",
+					"creationTimestamp": "2025-10-17T22:37:57Z",
+					"lastUpdatedTimestamp": "2025-10-17T22:37:57Z"
+				},
+				"highlight": {}
+			],
+			"pageable": {
+				"page": 0,
+				"size": 25,
+				"sort": []
+			},
+			"totalSize": 18,
+			"totalPages": 1,
+			"empty": false,
+			"size": 25,
+			"offset": 0,
+			"numberOfElements": 18,
+			"pageNumber": 0
+			}`,
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodPost, r.Method)
+						assert.Equal(t, "/v2/seed/search", r.URL.Path)
+						assert.Equal(t, "apiKey123", r.Header.Get("X-API-Key"))
+					},
+				},
+				"GET:/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239": {
+					StatusCode: http.StatusOK,
+					Body: `{
+					"type": "mongo",
+					"name": "my-seed",
+					"labels": [
+					{
+						"key": "A",
+						"value": "A"
+					}
+					],
+					"active": true,
+					"id": "3d51beef-8b90-40aa-84b5-033241dc6239",
+					"creationTimestamp": "2025-10-17T22:37:57Z",
+					"lastUpdatedTimestamp": "2025-10-17T22:37:57Z"
+				}`,
+					ContentType: "application/json",
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodGet, r.Method)
+						assert.Equal(t, "/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239", r.URL.Path)
+					},
+				},
+				"DELETE:/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239/execution/01a25b11-1758-797d-ae1a-68423b085f31": {
+					StatusCode:  http.StatusConflict,
+					ContentType: "application/json",
+					Body: `{
+					    "status": 409,
+					    "code": 4001,
+					    "messages": [
+					        "The seed execution must be inactive to be deleted, but is RUNNING"
+					    ],
+					    "timestamp": "2026-12-09T14:47:12.490077Z"
+					}`,
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodDelete, r.Method)
+						assert.Equal(t, "/v2/seed/3d51beef-8b90-40aa-84b5-033241dc6239/execution/01a25b11-1758-797d-ae1a-68423b085f31", r.URL.Path)
+						assert.Equal(t, "apiKey123", r.Header.Get("X-API-Key"))
+					},
+				},
+			},
+			err: cli.NewErrorWithCause(cli.ErrorExitCode, discovery.Error{
+				Status: http.StatusConflict,
+				Body: gjson.Parse(`{
+					    "status": 409,
+					    "code": 4001,
+					    "messages": [
+					        "The seed execution must be inactive to be deleted, but is RUNNING"
+					    ],
+					    "timestamp": "2026-12-09T14:47:12.490077Z"
+					}`),
+			}, "Could not delete entity with id \"01a25b11-1758-797d-ae1a-68423b085f31\""),
 		},
 	}
 
