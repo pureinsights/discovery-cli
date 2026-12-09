@@ -1014,6 +1014,85 @@ func Test_seedExecutionsClient_RPS(t *testing.T) {
 	}
 }
 
+// Test_seedExecutionsClient_Delete tests the seedExecutionsClient.Delete() function.
+func Test_seedExecutionsClient_Delete(t *testing.T) {
+	tests := []struct {
+		name             string
+		method           string
+		path             string
+		statusCode       int
+		response         string
+		expectedResponse gjson.Result
+		err              error
+	}{
+		// Working case
+		{
+			name:             "Delete returns a real response",
+			method:           http.MethodDelete,
+			path:             "/6b7f0b69-126f-49ab-b2ff-0a876f42e5ed",
+			statusCode:       http.StatusOK,
+			response:         `{ "acknowledged": true }`,
+			expectedResponse: gjson.Parse(`{ "acknowledged": true }`),
+			err:              nil,
+		},
+		// Error cases
+		{
+			name:       "Delete fails because the execution was not found.",
+			method:     http.MethodDelete,
+			path:       "/6b7f0b69-126f-49ab-b2ff-0a876f42e5ed",
+			statusCode: http.StatusNotFound,
+			response: `{
+			"status": 404,
+			"code": 1003,
+			"messages": [
+				"Seed execution not found: 6b7f0b69-126f-49ab-b2ff-0a876f42e5ed"
+			],
+			"timestamp": "2025-09-03T21:37:21.871825500Z"
+			}`,
+			expectedResponse: gjson.Result{},
+			err: Error{Status: http.StatusNotFound, Body: gjson.Parse(`{
+			"status": 404,
+			"code": 1003,
+			"messages": [
+				"Seed execution not found: 6b7f0b69-126f-49ab-b2ff-0a876f42e5ed"
+			],
+			"timestamp": "2025-09-03T21:37:21.871825500Z"
+			}`)},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(
+				testutils.HttpHandler(t, tc.statusCode, "application/json", tc.response, func(t *testing.T, r *http.Request) {
+					assert.Equal(t, tc.method, r.Method)
+					assert.Equal(t, "/seed/2acd0a61-852c-4f38-af2b-9c84e152873e/execution/"+strings.TrimLeft(tc.path, "/"), r.URL.Path)
+				}))
+			defer srv.Close()
+
+			apiKey := "Api Key"
+			seedId, err := uuid.Parse("2acd0a61-852c-4f38-af2b-9c84e152873e")
+			require.NoError(t, err)
+			ingestionSeedsClient := newSeedsClient(srv.URL, apiKey)
+			ingestionSeedExecutionsClient := newSeedExecutionsClient(ingestionSeedsClient, seedId)
+
+			executionId, err := uuid.Parse("6b7f0b69-126f-49ab-b2ff-0a876f42e5ed")
+			require.NoError(t, err)
+
+			response, err := ingestionSeedExecutionsClient.Delete(executionId)
+			assert.Equal(t, tc.expectedResponse, response)
+			if tc.err == nil {
+				require.NoError(t, err)
+				assert.True(t, response.IsObject())
+			} else {
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			}
+		})
+	}
+}
+
 // Test_seedExecutionsClient_Audit_HTTPResponseCases tests how the seedExecutionsClient.Audit() function behaves when receiving different HTTP responses and errors.
 // It does not test if reading all the pages works.
 func Test_seedExecutionsClient_Audit_HTTPResponseCases(t *testing.T) {
