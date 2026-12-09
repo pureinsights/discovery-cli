@@ -603,7 +603,50 @@ func TestNewDeleteCommand(t *testing.T) {
 					}`),
 			}, "Could not delete entity with id \"01a25b11-1758-797d-ae1a-68423b085f31\""),
 		},
-	}
+		{
+			name:      "Delete seed execution in active status",
+			args:      []string{"my-seed", "--execution", "not-a-uuid"},
+			url:       true,
+			apiKey:    "apiKey123",
+			outGolden: "NewDeleteCommand_Out_DeleteSeedExecutionInvalidUUID",
+			errGolden: "NewDeleteCommand_Err_DeleteSeedExecutionInvalidUUID",
+			outBytes:  []byte(nil),
+			errBytes:  testutils.Read(t, "NewDeleteCommand_Err_DeleteSeedExecutionInvalidUUID"),
+			responses: map[string]testutils.MockResponse{},
+			err: cli.NewErrorWithCause(cli.ErrorExitCode, nil, "Failed to convert the execution ID to UUID\ninvalid UUID length: 10"),
+		},
+		{
+			name:      "Delete seed execution seed does not exist",
+			args:      []string{"test", "--execution", "01a25b11-1758-797d-ae1a-68423b085f31"},
+			url:       true,
+			apiKey:    "apiKey123",
+			outGolden: "NewDeleteCommand_Out_DeleteSeedExecutionSeedDoesNotExist",
+			errGolden: "NewDeleteCommand_Err_DeleteSeedExecutionSeedDoesNotExist",
+			outBytes:  []byte(nil),
+			errBytes:  testutils.Read(t, "NewDeleteCommand_Err_DeleteSeedExecutionSeedDoesNotExist"),
+			responses: map[string]testutils.MockResponse{
+				"POST:/v2/seed/search": {
+					StatusCode:  http.StatusNoContent,
+					Body:        ``,
+					ContentType: "application/json",
+					Assertions: func(t *testing.T, r *http.Request) {
+						assert.Equal(t, http.MethodPost, r.Method)
+						assert.Equal(t, "/v2/seed/search", r.URL.Path)
+						assert.Equal(t, "apiKey123", r.Header.Get("X-API-Key"))
+					},
+				},
+			},
+			err: cli.NewErrorWithCause(cli.ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusNotFound,
+				Body: gjson.Parse(`{
+	"status": 404,
+	"code": 1003,
+	"messages": [
+		"Entity not found: entity with name "test" does not exist"
+	]
+}`),
+			}, "Could not get seed \"test\""),
+		},	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
