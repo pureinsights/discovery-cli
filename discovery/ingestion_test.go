@@ -1927,6 +1927,126 @@ func Test_seedsClient_Reset(t *testing.T) {
 	}
 }
 
+// Test_seedsClient_DeleteExecutions tests the seedsClient.DeleteExecutions() function.
+func Test_seedsClient_DeleteExecutions(t *testing.T) {
+	tests := []struct {
+		name             string
+		method           string
+		path             string
+		statusCode       int
+		response         string
+		expectedResponse gjson.Result
+		err              error
+	}{
+		// Working case
+		{
+			name:             "DeleteExecutions works correctly",
+			method:           http.MethodDelete,
+			path:             "/2acd0a61-852c-4f38-af2b-9c84e152873e/execution",
+			statusCode:       http.StatusOK,
+			response:         `{"acknowledged":true}`,
+			expectedResponse: gjson.Parse(`{"acknowledged":true}`),
+			err:              nil,
+		},
+		// Error case
+		{
+			name:       "DeleteExecutions fails because the seed has active executions.",
+			method:     http.MethodDelete,
+			path:       "/2acd0a61-852c-4f38-af2b-9c84e152873e/execution",
+			statusCode: http.StatusConflict,
+			response: `{
+			"status": 409,
+			"code": 4001,
+			"messages": [
+				"Can not delete all executions of seed '2acd0a61-852c-4f38-af2b-9c84e152873e' because it has active executions"
+			],
+			"timestamp": "2025-09-04T21:00:41.928010Z"
+			}`,
+			expectedResponse: gjson.Result{},
+			err: Error{Status: http.StatusConflict, Body: gjson.Parse(`{
+			"status": 409,
+			"code": 4001,
+			"messages": [
+				"Can not delete all executions of seed '2acd0a61-852c-4f38-af2b-9c84e152873e' because it has active executions"
+			],
+			"timestamp": "2025-09-04T21:00:41.928010Z"
+			}`)},
+		},
+		{
+			name:       "DeleteExecutions fails because the seed was not found.",
+			method:     http.MethodDelete,
+			path:       "/2acd0a61-852c-4f38-af2b-9c84e152873e/execution",
+			statusCode: http.StatusNotFound,
+			response: `{
+			"status": 404,
+			"code": 1003,
+			"messages": [
+				"Entity not found: 2acd0a61-852c-4f38-af2b-9c84e152873e"
+			],
+			"timestamp": "2025-09-04T20:20:47.326270700Z"
+			}`,
+			expectedResponse: gjson.Result{},
+			err: Error{Status: http.StatusNotFound, Body: gjson.Parse(`{
+			"status": 404,
+			"code": 1003,
+			"messages": [
+				"Entity not found: 2acd0a61-852c-4f38-af2b-9c84e152873e"
+			],
+			"timestamp": "2025-09-04T20:20:47.326270700Z"
+			}`)},
+		},
+		{
+			name:       "DeleteExecutions fails because of bad request",
+			method:     http.MethodDelete,
+			path:       "/2acd0a61-852c-4f38-af2b-9c84e152873e/execution",
+			statusCode: http.StatusBadRequest,
+			response: `{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [notuuid] due to: Invalid UUID string: notuuid"
+			],
+			"timestamp": "2025-10-01T20:01:34.588816100Z"
+			}`,
+			expectedResponse: gjson.Result{},
+			err: Error{Status: http.StatusBadRequest, Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [notuuid] due to: Invalid UUID string: notuuid"
+			],
+			"timestamp": "2025-10-01T20:01:34.588816100Z"
+			}`)},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(
+				testutils.HttpHandler(t, tc.statusCode, "application/json", tc.response, func(t *testing.T, r *http.Request) {
+					assert.Equal(t, tc.method, r.Method)
+					assert.Equal(t, "/seed"+tc.path, r.URL.Path)
+				}))
+			defer srv.Close()
+
+			apiKey := "Api Key"
+			seedId, err := uuid.Parse("2acd0a61-852c-4f38-af2b-9c84e152873e")
+			require.NoError(t, err)
+			ingestionSeedsClient := newSeedsClient(srv.URL, apiKey)
+			response, err := ingestionSeedsClient.DeleteExecutions(seedId)
+			assert.Equal(t, tc.expectedResponse, response)
+			if tc.err == nil {
+				require.NoError(t, err)
+				assert.True(t, response.IsObject())
+			} else {
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			}
+		})
+	}
+}
+
 // Test_seedsClient_Records tests the seedsClient.Records() function.
 func Test_seedsClient_Records(t *testing.T) {
 	url := "http://localhost:12030"

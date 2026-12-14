@@ -335,6 +335,22 @@ func Test_discovery_ResetSeed(t *testing.T) {
 		}`)}, "Could not reset seed metadata for seed with id \"986ce864-af76-4fcb-8b4f-f4e4c6ab0951\""),
 		},
 		{
+			name:           "Reset fails couldn't delete all executions",
+			client:         new(mocks.FailingSeedControllerDeleteExecutionsFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusConflict,
+				Body: gjson.Parse(`{
+			"status": 409,
+			"code": 4001,
+			"messages": [
+				"Can not delete all executions of seed '2acd0a61-852c-4f38-af2b-9c84e152873e' because it has active executions"
+			],
+			"timestamp": "2025-09-04T21:00:41.928010Z"
+			}`)}, "Could not delete all executions for seed with id \"986ce864-af76-4fcb-8b4f-f4e4c6ab0951\""),
+		},
+		{
 			name:      "Printing fails",
 			client:    new(mocks.WorkingSeedController),
 			printer:   nil,

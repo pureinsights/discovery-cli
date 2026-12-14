@@ -14,6 +14,7 @@ type IngestionSeedController interface {
 	Start(id uuid.UUID, scan discoveryPackage.ScanType, executionProperties gjson.Result) (gjson.Result, error)
 	Halt(id uuid.UUID) ([]gjson.Result, error)
 	Reset(id uuid.UUID) (gjson.Result, error)
+	DeleteExecutions(id uuid.UUID) (gjson.Result, error)
 }
 
 // StartSeed initiates the execution of a seed with the given scanType and execution properties.
@@ -59,6 +60,11 @@ func (d *discovery) ResetSeed(client IngestionSeedController, name string, print
 	seedId, err := GetEntityId(d, client, name)
 	if err != nil {
 		return NewErrorWithCause(ErrorExitCode, err, "Could not get seed ID to reset metadata.")
+	}
+
+	_, err = client.DeleteExecutions(seedId)
+	if err != nil {
+		return NewErrorWithCause(ErrorExitCode, err, "Could not delete all executions for seed with id %q", seedId.String())
 	}
 
 	resetResult, err := client.Reset(seedId)

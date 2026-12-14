@@ -23,8 +23,14 @@ func (c *WorkingSeedController) Halt(uuid.UUID) ([]gjson.Result, error) {
 	return gjson.Parse(`[{"id":"a056c7fb-0ca1-45f6-97ea-ec849a0701fd","status":202}, {"id":"365d3ce3-4ea6-47a8-ada5-4ab4bedcbb3b","status":202}]`).Array(), nil
 }
 
-// Halt returns the results of reseting a seed.
+// Reset returns the results of reseting a seed.
 func (c *WorkingSeedController) Reset(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{"acknowledged":true}`), nil
+}
+
+
+// DeleteExecutions returns the results of deleting the seed executions of a seed.
+func (c *WorkingSeedController) DeleteExecutions(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{"acknowledged":true}`), nil
 }
 
@@ -45,6 +51,11 @@ func (c *FailingSeedControllerGetEntityIdFails) Halt(uuid.UUID) ([]gjson.Result,
 
 // Reset implements the interface.
 func (c *FailingSeedControllerGetEntityIdFails) Reset(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{"acknowledged":true}`), nil
+}
+
+// DeleteExecutions implements the interface.
+func (c *FailingSeedControllerGetEntityIdFails) DeleteExecutions(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{"acknowledged":true}`), nil
 }
 
@@ -92,6 +103,31 @@ func (c *FailingSeedControllerStartFails) Reset(uuid.UUID) (gjson.Result, error)
 			],
 			"timestamp": "2025-10-16T00:15:31.888410500Z"
 		}`),
+	}
+}
+
+
+// DeleteExecutions implements the IngestionSeedController interface.
+func (c *FailingSeedControllerStartFails) DeleteExecutions(uuid.UUID) (gjson.Result, error) {
+	return gjson.Parse(`{"acknowledged":true}`), nil
+}
+
+type FailingSeedControllerDeleteExecutionsFails struct {
+	WorkingSeedController
+}
+
+// DeleteExecutions implements the IngestionSeedController interface.
+func (c *FailingSeedControllerDeleteExecutionsFails) DeleteExecutions(uuid.UUID) (gjson.Result, error) {
+	return gjson.Result{}, discoveryPackage.Error{
+		Status: http.StatusConflict,
+		Body: gjson.Parse(`{
+			"status": 409,
+			"code": 4001,
+			"messages": [
+				"Can not delete all executions of seed '2acd0a61-852c-4f38-af2b-9c84e152873e' because it has active executions"
+			],
+			"timestamp": "2025-09-04T21:00:41.928010Z"
+			}`),
 	}
 }
 

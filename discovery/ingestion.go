@@ -293,6 +293,12 @@ func (sc seedsClient) Reset(id uuid.UUID) (gjson.Result, error) {
 	return execute(sc.crud.client, http.MethodPost, "/"+id.String()+"/reset")
 }
 
+// DeleteExecutions deletes all executions from a seed.
+// If the seed has active executions, then an error is thrown.
+func (sc seedsClient) DeleteExecutions(id uuid.UUID) (gjson.Result, error) {
+	return execute(sc.crud.client, http.MethodDelete, "/"+id.String()+"/execution")
+}
+
 // Records creates a new seedRecordsClient.
 func (sc seedsClient) Records(seedId uuid.UUID) seedRecordsClient {
 	return newSeedRecordsClient(sc, seedId)
