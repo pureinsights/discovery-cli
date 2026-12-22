@@ -871,14 +871,14 @@ func (c *FailingContentController) Count(filters gjson.Result) (gjson.Result, er
 // WorkingEnabler mocks when the enabler interface works correctly.
 type WorkingEnabler struct{}
 
-// Get returns a working processor as if the request worked successfully.
+// Enable returns an acknowledged response.
 func (g *WorkingEnabler) Enable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{
 		"acknowledged": true
 	}`), nil
 }
 
-// Get returns a working processor as if the request worked successfully.
+// Disable returns an acknowledged response.
 func (g *WorkingEnabler) Disable(uuid.UUID) (gjson.Result, error) {
 	return gjson.Parse(`{
 		"acknowledged": true
