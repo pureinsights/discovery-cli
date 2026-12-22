@@ -2497,6 +2497,34 @@ discovery ingestion seed halt 1d81d3d5-58a2-44a5-9acf-3fc8358afe09 --execution f
 }
 ```
 
+###### Reset
+`reset` is the command used to reset a seed metadata and delete its records in Discovery Ingestion. It only works if the seed does not have any active executions.
+
+Usage: `discovery ingestion seed reset <seed> [flags] `
+
+Arguments:
+
+`seed`:
+(Required, string) The name or UUID of the seed that will have its metadata and records reset.
+
+Flags:
+
+`-h, --help`:
+(Optional, bool) Prints the usage of the command.
+
+`-p, --profile`:
+(Optional, string) Set the configuration profile that will execute the command.
+
+Examples:
+
+```bash
+# Reset the seed metadata and deletes its records
+discovery ingestion seed reset 0ce1bece-5a01-4d4a-bf92-5ca3cd5327f3
+{
+  "acknowledged": true
+}
+```
+
 ###### Status
 `status` is the command to check the status of a seed. It can check the status of seed by its name or UUID. When the command only receives the seed, it returns the information of the last five seed executions and a summary of the records processed. If there are no executions, it shows an empty array. If there are no records, the `records` field is not included in the response. Also, just like the get command, it has the `execution` and `details` flags to get more information about a specific seed execution. There is also the `last-execution` flag that makes the command get the status of the last seed execution. It is also compatible with the `details` flag to obtain more information. However, the `execution` and `last-execution` flags are mutually exclusive.
 
