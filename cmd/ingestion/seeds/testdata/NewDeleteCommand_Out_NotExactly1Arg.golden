@@ -8,6 +8,10 @@ Examples:
 	# Delete a seed by name
 	discovery ingestion seed delete "my-seed"
 
+	# Delete a seed execution
+	discovery ingesiton seed delete "my-seed" --execution "01a25b11-1758-797d-ae1a-68423b085f31"
+
 Flags:
-  -h, --help   help for delete
+  -e, --execution string   the UUID of the execution that will be deleted
+  -h, --help               help for delete
 

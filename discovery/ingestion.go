@@ -171,6 +171,13 @@ func (c seedExecutionsClient) RPS(executionId uuid.UUID) (gjson.Result, error) {
 	return execute(c.client, http.MethodGet, "/"+executionId.String()+"/rps")
 }
 
+// DeleteExecution deletes the execution of the seed.
+// It returns the the acknowledged message if it was deleted or an error if the request failed.
+func (c seedExecutionsClient) Delete(executionId uuid.UUID) (gjson.Result, error) {
+	return execute(c.client, http.MethodDelete, "/"+executionId.String())
+}
+
+
 // ingestionProcessorsClient is the struct that performs the CRUD and cloning of processors.
 type ingestionProcessorsClient struct {
 	crud
