@@ -36,9 +36,13 @@ type Discovery interface {
 	UpsertEntities(client Creator, configurations gjson.Result, abortOnError bool, printer Printer) error
 	SearchUpsertEntities(client SearchCreator, configurations gjson.Result, abortOnError bool, printer Printer) error
 	DeleteEntity(client Deleter, id uuid.UUID, printer Printer) error
+	EnableEntity(client Enabler, id uuid.UUID, printer Printer) error
+	DisableEntity(client Enabler, id uuid.UUID, printer Printer) error
 	SearchDeleteEntity(client SearchDeleter, name string, printer Printer) error
 	SearchDumpBucket(client Searcher, contentProvider func(string) StagingContentController, nameOrID string, config DumpConfig, printer Printer) error
 	SearchCountBucket(client Searcher, contentProvider func(string) StagingContentController, nameOrID string, filters gjson.Result, printer Printer) error
+	SearchEnableEntity(client SearchEnabler, name string, printer Printer) error
+	SearchDisableEntity(client SearchEnabler, name string, printer Printer) error
 	StartSeed(client IngestionSeedController, name string, scanType discoveryPackage.ScanType, properties gjson.Result, printer Printer) error
 	HaltSeed(client IngestionSeedController, name string, printer Printer) error
 	HaltSeedExecution(client IngestionSeedExecutionController, execution uuid.UUID, printer Printer) error

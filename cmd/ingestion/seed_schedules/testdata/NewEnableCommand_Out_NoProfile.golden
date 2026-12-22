@@ -1,0 +1,13 @@
+Usage:
+  enable <seed-schedule> [flags]
+
+Examples:
+	# Enable a seed schedule by id
+	discovery ingestion seed-schedule enable e9cec918-69a9-4053-946b-c2538a7a49be
+
+	# Enable a seed schedule by name
+	discovery ingestion seed-schedule enable my-seed-schedule
+
+Flags:
+  -h, --help   help for enable
+

@@ -1,0 +1,13 @@
+Usage:
+  disable <seed-schedule> [flags]
+
+Examples:
+	# Disable a seed schedule by id
+	discovery ingestion seed-schedule disable e9cec918-69a9-4053-946b-c2538a7a49be
+
+	# Disable a seed schedule by name
+	discovery ingestion seed-schedule disable my-seed-schedule
+
+Flags:
+  -h, --help   help for disable
+

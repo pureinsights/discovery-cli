@@ -2013,6 +2013,180 @@ func Test_discovery_DeleteEntity(t *testing.T) {
 	}
 }
 
+// Test_discovery_EnableEntity tests the enabler.EnableEntity() function.
+func Test_discovery_EnableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         Enabler
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "EnableEntity correctly prints the deletion confirmation with the pretty printer",
+			client:         new(mocks.WorkingEnabler),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "EnableEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingEnabler),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Enable returns 400 Bad Request",
+			client:         new(mocks.FailingEnabler),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not enable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingEnabler),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			id, err := uuid.Parse("5f125024-1e5e-4591-9fee-365dc20eeeed")
+			require.NoError(t, err)
+			d := NewDiscovery(&ios, viper.New(), "")
+			err = d.EnableEntity(tc.client, id, tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
+// Test_discovery_DisableEntity tests the enabler.DisableEntity() function.
+func Test_discovery_DisableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         Enabler
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "DisableEntity correctly prints the deletion confirmation with the pretty printer",
+			client:         new(mocks.WorkingEnabler),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "DisableEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingEnabler),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Disable returns 400 Bad Request",
+			client:         new(mocks.FailingEnabler),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not disable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingEnabler),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			id, err := uuid.Parse("5f125024-1e5e-4591-9fee-365dc20eeeed")
+			require.NoError(t, err)
+			d := NewDiscovery(&ios, viper.New(), "")
+			err = d.DisableEntity(tc.client, id, tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
 // Test_discovery_SearchDeleteEntity tests the searchDeleter.SearchDeleteEntity() function.
 func Test_discovery_SearchDeleteEntity(t *testing.T) {
 	tests := []struct {
@@ -2192,6 +2366,224 @@ func Test_discovery_SearchCountBucket(t *testing.T) {
 
 			d := NewDiscovery(&ios, viper.New(), "")
 			err := d.SearchCountBucket(tc.client, tc.contentProvider, "MongoDB Atlas Server", tc.filters, tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
+// Test_discovery_SearchEnableEntity tests the searchEnabler.EnableEntity() function.
+func Test_discovery_SearchEnableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         SearchEnabler
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "SearchEnableEntity correctly prints the enable confirmation with the pretty printer",
+			client:         new(mocks.WorkingSearchEnabler),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "SearchEnableEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingSearchEnabler),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Enable returns 400 Bad Request",
+			client:         new(mocks.FailingSearchEnablerEnableFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not enable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:           "Enable fails because it cannot parse UUID",
+			client:         new(mocks.FailingSearchEnablerParsingUUIDFails),
+			printer:        nil,
+			expectedOutput: "",
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not enable entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:           "Search returns 404 Not Found",
+			client:         new(mocks.FailingSearchEnablerSearchFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusNotFound,
+				Body: gjson.Parse(`{
+	"status": 404,
+	"code": 1003,
+	"messages": [
+		"Entity not found: entity with name "MongoDB Atlas Server" does not exist"
+	],
+	"timestamp": "2025-09-30T15:38:42.885125200Z"
+}`),
+			}, "Could not search for entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingSearchEnabler),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			d := NewDiscovery(&ios, viper.New(), "")
+			err := d.SearchEnableEntity(tc.client, "MongoDB Atlas Server", tc.printer)
+
+			if tc.err != nil {
+				require.Error(t, err)
+				var errStruct Error
+				require.ErrorAs(t, err, &errStruct)
+				assert.EqualError(t, err, tc.err.Error())
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.expectedOutput, buf.String())
+			}
+		})
+	}
+}
+
+// Test_discovery_SearchDisableEntity tests the searchEnabler.DisableEntity() function.
+func Test_discovery_SearchDisableEntity(t *testing.T) {
+	tests := []struct {
+		name           string
+		client         SearchEnabler
+		printer        Printer
+		expectedOutput string
+		outWriter      io.Writer
+		err            error
+	}{
+		// Working case
+		{
+			name:           "SearchDisableEntity correctly prints the disable confirmation with the pretty printer",
+			client:         new(mocks.WorkingSearchEnabler),
+			printer:        nil,
+			expectedOutput: "{\n  \"acknowledged\": true\n}\n",
+			err:            nil,
+		},
+		{
+			name:           "SearchDisableEntity correctly prints an object with JSON ugly printer",
+			client:         new(mocks.WorkingSearchEnabler),
+			printer:        JsonObjectPrinter(false),
+			expectedOutput: "{\"acknowledged\":true}\n",
+			err:            nil,
+		},
+
+		// Error case
+		{
+			name:           "Disable",
+			client:         new(mocks.FailingSearchEnablerEnableFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusBadRequest,
+				Body: gjson.Parse(`{
+			"status": 400,
+			"code": 3002,
+			"messages": [
+				"Failed to convert argument [id] for value [test] due to: Invalid UUID string: test"
+			],
+			"timestamp": "2025-10-23T22:35:38.345647200Z"
+			}`),
+			}, "Could not disable entity with id \"5f125024-1e5e-4591-9fee-365dc20eeeed\""),
+		},
+		{
+			name:           "Disable fails because it cannot parse UUID",
+			client:         new(mocks.FailingSearchEnablerParsingUUIDFails),
+			printer:        nil,
+			expectedOutput: "",
+			err:            NewErrorWithCause(ErrorExitCode, errors.New("invalid UUID length: 7"), "Could not disable entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:           "Search returns 404 Not Found",
+			client:         new(mocks.FailingSearchEnablerSearchFails),
+			printer:        nil,
+			expectedOutput: "",
+			err: NewErrorWithCause(ErrorExitCode, discoveryPackage.Error{
+				Status: http.StatusNotFound,
+				Body: gjson.Parse(`{
+	"status": 404,
+	"code": 1003,
+	"messages": [
+		"Entity not found: entity with name "MongoDB Atlas Server" does not exist"
+	],
+	"timestamp": "2025-09-30T15:38:42.885125200Z"
+}`),
+			}, "Could not search for entity with name \"MongoDB Atlas Server\""),
+		},
+		{
+			name:      "Printing fails",
+			client:    new(mocks.WorkingSearchEnabler),
+			printer:   nil,
+			outWriter: testutils.ErrWriter{Err: errors.New("write failed")},
+			err:       NewErrorWithCause(ErrorExitCode, errors.New("write failed"), "Could not print JSON object"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := &bytes.Buffer{}
+			var out io.Writer
+			if tc.outWriter != nil {
+				out = tc.outWriter
+			} else {
+				out = buf
+			}
+
+			ios := iostreams.IOStreams{
+				In:  os.Stdin,
+				Out: out,
+				Err: os.Stderr,
+			}
+
+			d := NewDiscovery(&ios, viper.New(), "")
+			err := d.SearchDisableEntity(tc.client, "MongoDB Atlas Server", tc.printer)
 
 			if tc.err != nil {
 				require.Error(t, err)

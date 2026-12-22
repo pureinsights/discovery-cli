@@ -2851,6 +2851,78 @@ discovery ingestion seed-schedule delete "my-seed-schedule"
 }
 ```
 
+###### Enable
+`enable` is the command used to enable Discovery Ingestion's seed schedules. The user must send a name or UUID to enable a specific seed schedule.
+
+Usage: `discovery ingestion seed-schedule enable <seed-schedule> [flags]`
+
+Arguments:
+
+`<seed-schedule>`:
+(Required, string) The name or UUID of the seed schedule that will be enabled.
+
+Flags:
+
+`-h, --help`:
+(Optional, bool) Prints the usage of the command.
+
+`-p, --profile`:
+(Optional, string) Set the configuration profile that will execute the command.
+
+Examples:
+
+```bash
+# Enable a seed schedule by id
+discovery ingestion seed-schedule enable e9cec918-69a9-4053-946b-c2538a7a49be
+{
+  "acknowledged": true
+}
+```
+
+```bash
+# Enable a seed schedule by name
+discovery ingestion seed-schedule enable "my-seed-schedule"
+{
+  "acknowledged": true
+}
+```
+
+###### Disable
+`disable` is the command used to disable Discovery Ingestion's seed schedules. The user must send a name or UUID to disable a specific seed schedule.
+
+Usage: `discovery ingestion seed-schedule disable <seed-schedule> [flags]`
+
+Arguments:
+
+`<seed-schedule>`:
+(Required, string) The name or UUID of the seed schedule that will be disabled.
+
+Flags:
+
+`-h, --help`:
+(Optional, bool) Prints the usage of the command.
+
+`-p, --profile`:
+(Optional, string) Set the configuration profile that will execute the command.
+
+Examples:
+
+```bash
+# Disable a seed schedule by id
+discovery ingestion seed-schedule disable e9cec918-69a9-4053-946b-c2538a7a49be
+{
+  "acknowledged": true
+}
+```
+
+```bash
+# Disable a seed schedule by name
+discovery ingestion seed-schedule disable "my-seed-schedule"
+{
+  "acknowledged": true
+}
+```
+
 ##### Status
 `status` is the command used to check the status of Discovery Ingestion. If it is healthy, it should return a JSON with an "UP" status field.
 
